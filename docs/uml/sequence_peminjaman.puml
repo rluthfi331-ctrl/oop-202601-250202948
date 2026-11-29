@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor #121212
+skinparam defaultFontColor #F1F1F1
+skinparam ArrowColor #BDBDBD
+skinparam sequence {
+    LifeLineBorderColor #BDBDBD
+    ParticipantBackgroundColor #1E1E1E
+    ParticipantBorderColor #BDBDBD
+    ParticipantFontColor #F1F1F1
+    ActorBackgroundColor #1E1E1E
+    ActorBorderColor #BDBDBD
+    ActorFontColor #F1F1F1
+    GroupBackgroundColor #2A2A2A
+    GroupBorderColor #BDBDBD
+    GroupFontColor #F1F1F1
+    GroupHeaderFontColor #F1F1F1
+}
+skinparam note {
+    BackgroundColor #3A3A3A
+    BorderColor #BDBDBD
+    FontColor #F1F1F1
+}
+autonumber
+
+actor Peminjam as U
+participant "jadwal: JadwalPeminjaman" as J
+participant "baru: Peminjaman" as B
+participant "ada: Peminjaman" as A
+
+U -> B ** : new Peminjaman(id, peminjam, aset, mulai, selesai)
+note right of B : status awal = DIAJUKAN
+U -> J : ajukan(baru)
+activate J
+
+loop untuk setiap ada di daftar
+    J -> A : getStatus()
+    A --> J : status
+    J -> A : getAset().getKode()
+    A --> J : kodeAda
+    J -> B : getAset().getKode()
+    B --> J : kodeBaru
+    J -> B : getMulai(), getSelesai()
+    B --> J : mulai, selesai
+    J -> A : getMulai(), getSelesai()
+    A --> J : mulai, selesai
+end
+
+alt bentrok (status bukan DITOLAK/DIBATALKAN, kode aset sama, waktu tumpang tindih)
+    create participant "PeminjamanBentrokException" as E
+    J -> E : new PeminjamanBentrokException(kodeAset)
+    J -->x U : throw PeminjamanBentrokException
+    note over J : baru tidak masuk ke daftar
+else tidak bentrok (sukses)
+    opt aset baru berjenis LAPTOP
+        J -> J : hitung laptop aktif peminjam\n(DISETUJUI / DIPINJAM)
+        break aktif >= kuotaLaptop
+            J -->x U : throw KuotaHabisException
+        end
+    end
+    J -> J : daftar.add(baru)
+    J --> U : selesai (void)
+end
+deactivate J
+@enduml
