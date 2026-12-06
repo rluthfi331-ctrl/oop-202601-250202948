@@ -34,11 +34,10 @@ Kendala lainnya adalah error pada bagian @Override. Setelah diperiksa, penyebabn
 
 ## Dokumentasi Pengujian
 
-![alt text](minggu-03-test.png)
+![Pengujian Minggu 1-3](assets/minggu-03-test.png)
 
-- Gambar ini menunjukkan hasil pengujian program yang mencakup minggu pertama hingga minggu ketiga. Total terdapat 19 tes yang dijalankan, dengan 0 kegagalan dan 0 error. Pengujian class Ruang, Laptop, dan AlatLab pada minggu ketiga juga berhasil.
+- Gambar ini menunjukkan hasil pengujian program dari minggu pertama hingga minggu ketiga. Total terdapat 19 tes yang dijalankan, dengan 0 kegagalan dan 0 error. Pengujian class Ruang, Laptop, dan AlatLab pada minggu ketiga juga berhasil.
 
-
-![alt text](minggu-03-build.png)
+![Build Success Minggu 3](assets/minggu-03-build.png)
 
 - Gambar ini menunjukkan hasil akhir proses build proyek Aset-Pinjam. Semua modul, yaitu Aset-Pinjam, Aset-Pinjam Core, dan Aset-Pinjam API, berstatus SUCCESS. Proses build selesai dengan status BUILD SUCCESS.
