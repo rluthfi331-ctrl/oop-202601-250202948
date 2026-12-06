@@ -1,30 +1,14 @@
-# Asumsi dan Keputusan Desain
 
-Isi bagian ini sendiri. Satu entri per keputusan. Dinilai dari kejelasan alasan dan konsistensi dengan kode dan tes Anda,
-bukan dari jawaban "benar".
+# Asumsi Minggu 7
 
-Format tiap entri:
+## Aturan Batas Waktu
 
-```
-## A-NN: judul singkat
-- Pertanyaan: ...
-- Keputusan: ...
-- Alasan: ...
-- Dampak ke kode: ... (kelas/metode)
-- Tes yang membuktikan: ... (nama tes di folder mahasiswa/)
-```
+Peminjaman dianggap tidak bentrok apabila waktu selesai peminjaman sebelumnya sama dengan waktu mulai peminjaman berikutnya.
 
-## Aturan ambigu dari docs/aturan-bisnis.md
+Contohnya, peminjaman pertama berlangsung pukul 09.00–11.00 dan peminjaman kedua berlangsung pukul 11.00–13.00. Kedua peminjaman tersebut tidak dianggap bentrok karena waktunya tidak saling bertumpuk.
 
-Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
+## Struktur Data
 
-## A-01: batas waktu bentrok
-- Pertanyaan: 09:00-11:00 dan 11:00-13:00 pada aset yang sama bentrok atau tidak?
-- Keputusan: (isi)
-- Alasan: (isi)
-- Dampak ke kode: (isi)
-- Tes yang membuktikan: (isi)
+Saya menggunakan ArrayList untuk menyimpan daftar peminjaman karena data perlu ditambahkan, diurutkan, dikelompokkan, dan dihapus.
 
-## Asumsi lain
-
-Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
+Untuk pengelompokan berdasarkan kode aset, saya menggunakan LinkedHashMap agar data tersusun berdasarkan urutan pertama kali dimasukkan.
