@@ -38,6 +38,6 @@ Saya juga menemukan bahwa beberapa class belum mengenali nama class yang digunak
 
 Bagian ini berisi bukti pengerjaan dan hasil pengujian program Minggu 5.
 
-![alt text](minggu-05-test.png)
+![Pengujian Minggu 5](assets/minggu-05-test.png)
 
-![alt text](minggu-05-build.png)
+![Build Success Minggu 5](assets/minggu-05-build.png)
