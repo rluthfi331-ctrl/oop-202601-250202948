@@ -32,14 +32,16 @@ Setelah diperiksa, hasilnya menunjukkan lima tes tanpa kegagalan maupun kesalaha
 
 ### 1. Instalasi dan pemeriksaan environment
 
-  mengecek Java dan Maven melalui PowerShell. Hasilnya menunjukkan Java versi 21.0.12 LTS dan Maven versi 3.10.0 sudah terbaca di terminal.
+Mengecek Java dan Maven melalui PowerShell. Hasilnya menunjukkan Java versi 21.0.12 LTS dan Maven versi 3.10.0 sudah terbaca di terminal.
 
-![Instalasi Environment](<Install Environment.png>)
+![Instalasi Environment](assets/minggu-01/Install%20Environment.png)
 
 ### 2. Hasil pengujian proyek
 
 Saya menjalankan `scripts/uji.ps1` melalui terminal Visual Studio Code. Hasilnya menunjukkan lima tes berhasil tanpa kegagalan maupun kesalahan. Proses build juga selesai dengan status `BUILD SUCCESS`.
 
-![Hasil Pengujian]![alt text](<Test Run-1.png>)
+![Hasil Pengujian](assets/minggu-01/Test%20Run.png)
+
+
 
          
