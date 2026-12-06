@@ -26,8 +26,9 @@ Pada minggu ini saya menyelesaikan pengolahan data jadwal peminjaman di JadwalPe
 - Bantuan AI digunakan sebagai referensi untuk memahami materi dan menyelesaikan bagian program yang masih belum saya pahami. Selanjutnya, saya mempelajari dan menyesuaikan hasilnya dengan ketentuan tugas.
 
 ## Dokumentasi
-![alt text](minggu-07-test.png)
 
-![alt text](minggu-07-build.png)
+![Pengujian Minggu 1-7](assets/minggu-07-test.png)
 
-![alt text](minggu-07-batas-bentrok.png)
+![Build Success](assets/minggu-07-build.png)
+
+![Pengujian Batas Bentrok](assets/minggu-07-batas-bentrok.png)
