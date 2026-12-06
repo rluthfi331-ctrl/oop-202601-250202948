@@ -23,7 +23,8 @@ Awalnya saya masih bingung membedakan hubungan antarclass dan urutan komunikasi 
   4. Periksa struktur kode saya untuk menemukan prinsip SOLID yang benar-benar digunakan.
 - Yang saya ubah atau tolak dari saran AI, dan alasannya: Saya tidak langsung memakai semua saran AI. Beberapa bagian saya sesuaikan kembali supaya nama kelas, hubungan, dan alur diagram tetap mengikuti kode proyek.
 - Satu hal yang saya pahami lebih baik sekarang: Saya mulai mengerti bahwa UML digunakan untuk menjelaskan susunan dan alur program, sedangkan SOLID membantu menjaga pembagian tanggung jawab kode.
-
 ## Dokumentasi Pengujian
-![alt text](minggu-06-test.png)
-![alt text](minggu-06-build.png)
+
+![Pengujian Minggu 6](assets/minggu-06-test.png)
+
+![Build Success Minggu 6](assets/minggu-06-build.png)
