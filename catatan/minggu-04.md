@@ -36,8 +36,8 @@ Hasil pengujian menunjukkan 27 tes berhasil dengan 0 failures, 0 errors, dan 0 s
 
 ## Dokumentasi Pengujian
 
-![alt text](minggu-04-test.png)
+![Pengujian Minggu 4](assets/minggu-04-test.png)
 
-![alt text](minggu-04-build.png)
+![Build Success Minggu 4](assets/minggu-04-build.png)
 
 
