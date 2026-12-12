@@ -1,10 +1,12 @@
+
 package id.ac.upb.asetpinjam.model;
 
 import java.time.LocalDateTime;
 
+import id.ac.upb.asetpinjam.exception.StatusTidakSahException;
+
 /**
  * Satu pengajuan peminjaman aset oleh seorang peminjam pada rentang waktu tertentu.
- * Konstruktor dan getter DISEDIAKAN dosen. Anda mengerjakan ubahStatus (minggu 9).
  */
 public class Peminjaman {
 
@@ -15,8 +17,10 @@ public class Peminjaman {
     private final LocalDateTime selesai;
     private StatusPeminjaman status = StatusPeminjaman.DIAJUKAN;
 
-    public Peminjaman(String id, Peminjam peminjam, Aset aset, LocalDateTime mulai, LocalDateTime selesai) {
-        if (id == null || id.isBlank() || peminjam == null || aset == null || mulai == null || selesai == null) {
+    public Peminjaman(String id, Peminjam peminjam, Aset aset,
+            LocalDateTime mulai, LocalDateTime selesai) {
+        if (id == null || id.isBlank() || peminjam == null || aset == null
+                || mulai == null || selesai == null) {
             throw new IllegalArgumentException("semua data peminjaman wajib diisi");
         }
         if (!selesai.isAfter(mulai)) {
@@ -53,16 +57,43 @@ public class Peminjaman {
         return status;
     }
 
-    /** Dipakai DAO saat memuat data dari database. Tidak memvalidasi perpindahan. */
+    /** Dipakai DAO saat memuat data dari database. */
     public void setStatusDariPenyimpanan(StatusPeminjaman status) {
         this.status = status;
     }
 
     /**
-     * TODO minggu 9: pindahkan ke status baru hanya jika perpindahan sah menurut
-     * docs/aturan-bisnis.md. Jika tidak sah, lempar StatusTidakSahException (dengan pesan jelas).
+     * Mengubah status jika perpindahannya sesuai aturan bisnis.
      */
     public void ubahStatus(StatusPeminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: Peminjaman.ubahStatus");
+        boolean sah = false;
+
+        if (baru != null) {
+            sah = switch (status) {
+                case DIAJUKAN ->
+                    baru == StatusPeminjaman.DISETUJUI
+                    || baru == StatusPeminjaman.DITOLAK;
+
+                case DISETUJUI ->
+                    baru == StatusPeminjaman.DIPINJAM
+                    || baru == StatusPeminjaman.DIBATALKAN;
+
+                case DIPINJAM ->
+                    baru == StatusPeminjaman.DIKEMBALIKAN
+                    || baru == StatusPeminjaman.TERLAMBAT;
+
+                case TERLAMBAT ->
+                    baru == StatusPeminjaman.DIKEMBALIKAN;
+
+                case DITOLAK, DIBATALKAN, DIKEMBALIKAN -> false;
+            };
+        }
+
+        if (!sah) {
+            String tujuan = baru == null ? "null" : baru.name();
+            throw new StatusTidakSahException(status.name(), tujuan);
+        }
+
+        status = baru;
     }
 }
