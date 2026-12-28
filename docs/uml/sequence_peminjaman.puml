@@ -1,4 +1,4 @@
-@startuml
+﻿@startuml
 skinparam backgroundColor #121212
 skinparam defaultFontColor #F1F1F1
 skinparam ArrowColor #BDBDBD
@@ -13,7 +13,6 @@ skinparam sequence {
     GroupBackgroundColor #2A2A2A
     GroupBorderColor #BDBDBD
     GroupFontColor #F1F1F1
-    GroupHeaderFontColor #F1F1F1
 }
 skinparam note {
     BackgroundColor #3A3A3A
@@ -23,42 +22,87 @@ skinparam note {
 autonumber
 
 actor Peminjam as U
-participant "jadwal: JadwalPeminjaman" as J
-participant "baru: Peminjaman" as B
-participant "ada: Peminjaman" as A
+participant "PeminjamanController" as C
+participant "PeminjamanService" as S
+participant "AsetRepository" as AR
+participant "AsetDAO" as AD
+participant "PeminjamanDAO" as PD
+participant "JadwalPeminjaman" as J
+participant "LayananDenda" as D
+database "PostgreSQL" as DB
 
-U -> B ** : new Peminjaman(id, peminjam, aset, mulai, selesai)
-note right of B : status awal = DIAJUKAN
-U -> J : ajukan(baru)
-activate J
+U -> C : POST /api/peminjaman\nPeminjamanRequest
+activate C
 
-loop untuk setiap ada di daftar
-    J -> A : getStatus()
-    A --> J : status
-    J -> A : getAset().getKode()
-    A --> J : kodeAda
-    J -> B : getAset().getKode()
-    B --> J : kodeBaru
-    J -> B : getMulai(), getSelesai()
-    B --> J : mulai, selesai
-    J -> A : getMulai(), getSelesai()
-    A --> J : mulai, selesai
-end
+C -> S : ajukan(request)
+activate S
 
-alt bentrok (status bukan DITOLAK/DIBATALKAN, kode aset sama, waktu tumpang tindih)
-    create participant "PeminjamanBentrokException" as E
-    J -> E : new PeminjamanBentrokException(kodeAset)
-    J -->x U : throw PeminjamanBentrokException
-    note over J : baru tidak masuk ke daftar
-else tidak bentrok (sukses)
-    opt aset baru berjenis LAPTOP
-        J -> J : hitung laptop aktif peminjam\n(DISETUJUI / DIPINJAM)
-        break aktif >= kuotaLaptop
-            J -->x U : throw KuotaHabisException
-        end
+S -> AR : cariByKode(kodeAset)
+activate AR
+AR -> AD : cariByKode(kodeAset)
+activate AD
+AD -> DB : SELECT aset
+DB --> AD : data aset
+AD --> AR : Optional<Aset>
+deactivate AD
+AR --> S : aset
+deactivate AR
+
+alt Aset tidak ditemukan
+    S --> C : IllegalArgumentException
+    C --> U : Error response
+else Aset ditemukan
+    S -> S : cek bisaDipinjam()
+    S -> S : cek waktu mulai dan selesai
+
+    opt Aset berupa Ruang
+        S -> S : cek batas durasi
     end
-    J -> J : daftar.add(baru)
-    J --> U : selesai (void)
+
+    S -> S : buat Peminjam dan Peminjaman\nstatus awal DIAJUKAN
+
+    S -> PD : semua()
+    activate PD
+    PD -> DB : SELECT peminjaman
+    DB --> PD : daftar peminjaman
+    PD --> S : daftar peminjaman
+    deactivate PD
+
+    S -> J : buat JadwalPeminjaman(kuotaLaptop)
+    S -> J : tambah data peminjaman lama
+    S -> J : ajukan(peminjaman baru)
+    activate J
+
+    J -> J : periksa bentrok jadwal
+
+    alt Jadwal bentrok
+        J --> S : PeminjamanBentrokException
+        S --> C : Error response
+        C --> U : Pengajuan ditolak
+    else Jadwal tidak bentrok
+        opt Aset berupa Laptop
+            J -> J : periksa kuota laptop aktif
+            note right of J
+                Status aktif:
+                DISETUJUI dan DIPINJAM
+            end note
+        end
+
+        J --> S : pengajuan valid
+        deactivate J
+
+        S -> PD : simpan(peminjaman baru)
+        activate PD
+        PD -> DB : INSERT peminjaman
+        DB --> PD : berhasil
+        PD --> S : selesai
+        deactivate PD
+
+        S --> C : PeminjamanResponse
+        C --> U : HTTP 201 Created
+    end
 end
-deactivate J
+
+deactivate S
+deactivate C
 @enduml

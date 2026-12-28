@@ -1,4 +1,3 @@
-
 package id.ac.upb.asetpinjam.dao;
 
 import java.sql.Connection;
@@ -7,6 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -70,54 +71,58 @@ public class JdbcPeminjamanDAO implements PeminjamanDAO {
 
             ps.setString(1, id);
 
-            String idPeminjaman;
-            String idPeminjam;
-            String namaPeminjam;
-            String kodeAset;
-            LocalDateTime mulai;
-            LocalDateTime selesai;
-            StatusPeminjaman status;
+            DataPeminjaman data;
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     return Optional.empty();
                 }
 
-                idPeminjaman = rs.getString("id");
-                idPeminjam = rs.getString("peminjam_id");
-                namaPeminjam = rs.getString("nama_peminjam");
-                kodeAset = rs.getString("aset_kode");
-                mulai = rs.getTimestamp("mulai").toLocalDateTime();
-                selesai = rs.getTimestamp("selesai").toLocalDateTime();
-                status = StatusPeminjaman.valueOf(rs.getString("status"));
+                data = bacaData(rs);
             }
 
-            Optional<Aset> hasilAset = asetDao.cariByKode(kodeAset);
-
-            if (hasilAset.isEmpty()) {
-                throw new IllegalStateException(
-                    "Aset peminjaman tidak ditemukan: " + kodeAset
-                );
-            }
-
-            Peminjam peminjam = new Peminjam(idPeminjam, namaPeminjam);
-            Peminjaman peminjaman = new Peminjaman(
-                idPeminjaman,
-                peminjam,
-                hasilAset.get(),
-                mulai,
-                selesai
-            );
-
-            peminjaman.setStatusDariPenyimpanan(status);
-
-            return Optional.of(peminjaman);
+            return Optional.of(buatModel(data));
 
         } catch (SQLException e) {
             throw new DataAksesException(
                 "Gagal mencari peminjaman", e
             );
         }
+    }
+
+    @Override
+    public List<Peminjaman> semua() {
+        String sql = """
+            SELECT p.id, p.peminjam_id, pm.nama AS nama_peminjam,
+                   p.aset_kode, p.mulai, p.selesai, p.status
+            FROM peminjaman p
+            JOIN peminjam pm ON p.peminjam_id = pm.id
+            ORDER BY p.mulai ASC, p.id ASC
+            """;
+
+        List<DataPeminjaman> data = new ArrayList<>();
+
+        try (Connection koneksi = sumberKoneksi.get();
+             PreparedStatement ps = koneksi.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                data.add(bacaData(rs));
+            }
+
+        } catch (SQLException e) {
+            throw new DataAksesException(
+                "Gagal mengambil semua peminjaman", e
+            );
+        }
+
+        List<Peminjaman> hasil = new ArrayList<>();
+
+        for (DataPeminjaman item : data) {
+            hasil.add(buatModel(item));
+        }
+
+        return hasil;
     }
 
     @Override
@@ -142,4 +147,53 @@ public class JdbcPeminjamanDAO implements PeminjamanDAO {
             );
         }
     }
+
+    private DataPeminjaman bacaData(ResultSet rs) throws SQLException {
+        return new DataPeminjaman(
+            rs.getString("id"),
+            rs.getString("peminjam_id"),
+            rs.getString("nama_peminjam"),
+            rs.getString("aset_kode"),
+            rs.getTimestamp("mulai").toLocalDateTime(),
+            rs.getTimestamp("selesai").toLocalDateTime(),
+            StatusPeminjaman.valueOf(rs.getString("status"))
+        );
+    }
+
+    private Peminjaman buatModel(DataPeminjaman data) {
+        Optional<Aset> hasilAset = asetDao.cariByKode(data.kodeAset());
+
+        if (hasilAset.isEmpty()) {
+            throw new IllegalStateException(
+                "Aset peminjaman tidak ditemukan: " + data.kodeAset()
+            );
+        }
+
+        Peminjam peminjam = new Peminjam(
+            data.idPeminjam(),
+            data.namaPeminjam()
+        );
+
+        Peminjaman peminjaman = new Peminjaman(
+            data.id(),
+            peminjam,
+            hasilAset.get(),
+            data.mulai(),
+            data.selesai()
+        );
+
+        peminjaman.setStatusDariPenyimpanan(data.status());
+
+        return peminjaman;
+    }
+
+    private record DataPeminjaman(
+        String id,
+        String idPeminjam,
+        String namaPeminjam,
+        String kodeAset,
+        LocalDateTime mulai,
+        LocalDateTime selesai,
+        StatusPeminjaman status
+    ) {}
 }

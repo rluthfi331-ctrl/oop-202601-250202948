@@ -12,22 +12,42 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Tiap tes memakai konteks baru supaya data di memori bersih. */
+import id.ac.upb.asetpinjam.api.aset.AsetRepository;
+import id.ac.upb.asetpinjam.api.aset.InMemoryAsetRepository;
+
+/** Tes minggu 13 menggunakan repository memori agar data setiap tes terisolasi. */
 @Tag("week13")
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(Minggu13LanjutanApiTest.KonfigurasiTes.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class Minggu13LanjutanApiTest {
+
+    @TestConfiguration
+    static class KonfigurasiTes {
+
+        @Bean
+        @Primary
+        AsetRepository asetRepositoryTes() {
+            return new InMemoryAsetRepository();
+        }
+    }
 
     @Autowired
     private MockMvc mvc;
 
     private void kirim(String json) throws Exception {
-        mvc.perform(post("/api/aset").contentType(MediaType.APPLICATION_JSON).content(json));
+        mvc.perform(post("/api/aset")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
     }
 
     @Test
@@ -58,8 +78,10 @@ class Minggu13LanjutanApiTest {
     @Test
     void kodeGandaMenjadi409() throws Exception {
         String json = "{\"jenis\":\"RUANG\",\"kode\":\"R-9\",\"nama\":\"Aula\",\"kapasitas\":10}";
+
         mvc.perform(post("/api/aset").contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated());
+
         mvc.perform(post("/api/aset").contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
@@ -78,6 +100,7 @@ class Minggu13LanjutanApiTest {
         kirim("{\"jenis\":\"RUANG\",\"kode\":\"R-1\",\"nama\":\"A\",\"kapasitas\":10}");
         kirim("{\"jenis\":\"RUANG\",\"kode\":\"R-2\",\"nama\":\"B\",\"kapasitas\":20}");
         kirim("{\"jenis\":\"LAPTOP\",\"kode\":\"L-1\",\"nama\":\"C\",\"spesifikasi\":\"i5\",\"nomorInventaris\":\"INV-1\"}");
+
         mvc.perform(get("/api/laporan/aset-per-jenis"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.RUANG").value(2))

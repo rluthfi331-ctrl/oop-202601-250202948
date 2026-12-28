@@ -6,10 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.stereotype.Repository;
 
-/** DISEDIAKAN dosen. Penyimpanan di memori agar minggu 12-13 tidak butuh database. */
-@Repository
 public class InMemoryAsetRepository implements AsetRepository {
 
     private final Map<String, Aset> data = new ConcurrentHashMap<>();
@@ -26,7 +23,21 @@ public class InMemoryAsetRepository implements AsetRepository {
 
     @Override
     public List<Aset> semua() {
-        return data.values().stream().sorted(Comparator.comparing(Aset::getKode)).toList();
+        return data.values()
+            .stream()
+            .sorted(Comparator.comparing(Aset::getKode))
+            .toList();
+    }
+
+    @Override
+    public void perbarui(Aset aset) {
+        if (!data.containsKey(aset.getKode())) {
+            throw new IllegalArgumentException(
+                "Aset tidak ditemukan: " + aset.getKode()
+            );
+        }
+
+        data.put(aset.getKode(), aset);
     }
 
     @Override
